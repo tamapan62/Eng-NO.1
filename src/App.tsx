@@ -59,6 +59,7 @@ export interface DataItem {
   team: string;
   equipment: string;
   product_type: string;
+  call_type: string;
   system: string;
   problem_type: string;
   damaged_parts: string;
@@ -564,12 +565,14 @@ export default function App() {
     team: string[];
     branch: string[];
     productType: string[];
+    callType: string[];
     system: string[];
   }>({
     area: ["ALL"],
     team: ["ALL"],
     branch: ["ALL"],
     productType: ["ALL"],
+    callType: ["ALL"],
     system: ["ALL"],
   });
 
@@ -709,6 +712,7 @@ export default function App() {
             ticketNo: getColIndex([
               "Ticket Number",
               "Ticket No",
+      "Call Type",
               "เลขที่ใบงาน",
               "Ticket",
               "เลขที่",
@@ -735,6 +739,7 @@ export default function App() {
               "ประเภทอุปกรณ์",
               "ประเภท",
             ]),
+            callType: getColIndex(["Call Type", "CallType", "ประเภทคอล"]),
             system: getColIndex(["System", "ระบบ"]),
             problemType: getColIndex([
               "Problem Type",
@@ -892,6 +897,7 @@ export default function App() {
                 idxMap.equipment !== -1
                   ? rowDataArray[idxMap.equipment]?.trim()
                   : "",
+              call_type: idxMap.callType !== -1 ? (rowDataArray[idxMap.callType]?.trim() || "") : "",
               product_type:
                 idxMap.productType !== -1
                   ? rowDataArray[idxMap.productType]?.trim()
@@ -947,6 +953,7 @@ export default function App() {
       team: ["ALL"],
       branch: ["ALL"],
       productType: ["ALL"],
+      callType: ["ALL"],
       system: ["ALL"],
     });
     setSelectedYear("ALL");
@@ -967,6 +974,7 @@ export default function App() {
           filters.branch.includes(d.branch_id)) &&
         (filters.productType.includes("ALL") ||
           filters.productType.includes(d.product_type)) &&
+        (filters.callType.includes("ALL") || filters.callType.includes(d.call_type)) &&
         (filters.system.includes("ALL") || filters.system.includes(d.system))
     );
 
@@ -991,6 +999,7 @@ export default function App() {
     const csvRows = filteredData.map((d) =>
       [
         `"${d.ticket_no}"`,
+        `"${(d.call_type || "").replace(/"/g, '""')}"`,
         `"${d.date}"`,
         `"${d.branch_id}"`,
         `"${d.branch_name}"`,
@@ -1029,6 +1038,7 @@ export default function App() {
       teams = new Set<string>(),
       branches = new Map<string, string>(),
       productTypes = new Set<string>(),
+      callTypes = new Set<string>(),
       systems = new Set<string>();
 
     rawData.forEach((d) => {
@@ -1037,6 +1047,7 @@ export default function App() {
       if (d.area) areas.add(d.area);
       if (d.team) teams.add(d.team);
       if (d.product_type) productTypes.add(d.product_type);
+      if (d.call_type) callTypes.add(d.call_type);
       if (d.system) systems.add(d.system);
 
       const isAreaMatch =
@@ -1051,6 +1062,7 @@ export default function App() {
       areas: Array.from(areas).sort(),
       teams: Array.from(teams).sort(),
       productTypes: Array.from(productTypes).sort(),
+      callTypes: Array.from(callTypes).sort(),
       systems: Array.from(systems).sort(),
       branches: Array.from(branches.entries())
         .map(([id, name]) => ({ id, label: `${id} - ${name}` }))
@@ -1081,6 +1093,7 @@ export default function App() {
         (filters.team.includes("ALL") || filters.team.includes(d.team)) &&
         (filters.productType.includes("ALL") ||
           filters.productType.includes(d.product_type)) &&
+        (filters.callType.includes("ALL") || filters.callType.includes(d.call_type)) &&
         (filters.system.includes("ALL") || filters.system.includes(d.system))
     );
 
@@ -1715,6 +1728,12 @@ export default function App() {
               selectedValues={filters.system}
               onChange={(v) => setFilters((p) => ({ ...p, system: v }))}
             />
+            <MultiSearchSelect
+              label="Call Type (ประเภทคอล)"
+              options={options.callTypes}
+              selectedValues={filters.callType}
+              onChange={(v) => setFilters((p) => ({ ...p, callType: v }))}
+            />
             <button
               onClick={() => {
                 setFilters({
@@ -1722,6 +1741,7 @@ export default function App() {
                   team: ["ALL"],
                   branch: ["ALL"],
                   productType: ["ALL"],
+                  callType: ["ALL"],
                   system: ["ALL"],
                 });
                 setSelectedYear("ALL");
@@ -2553,6 +2573,7 @@ export default function App() {
                     <thead>
                       <tr className="border-b border-slate-200 text-[10px] font-black text-slate-700 uppercase tracking-widest bg-slate-100">
                         <th className="py-5 px-6">TICKET NO</th>
+                        <th className="py-5 px-6">CALL TYPE</th>
                         <th
                           className="py-5 px-6 cursor-pointer hover:bg-slate-200 transition-colors"
                           onClick={() => handleModalSort("date")}
@@ -2626,6 +2647,9 @@ export default function App() {
                                   </span>
                                 )}
                             </td>
+                            <td className="py-5 px-6 text-sm font-bold text-slate-700">
+                              {call.call_type || "-"}
+                            </td>
                             <td className="py-5 px-6">
                               <div className="text-xs font-medium text-slate-800">
                                 {call.date}
@@ -2676,7 +2700,7 @@ export default function App() {
                       ) : (
                         <tr>
                           <td
-                            colSpan={8}
+                            colSpan={9}
                             className="p-12 text-center text-slate-500 font-bold"
                           >
                             ไม่พบรายการตามตัวกรองที่เลือกในขณะนี้
