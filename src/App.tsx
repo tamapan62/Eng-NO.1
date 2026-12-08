@@ -51,6 +51,7 @@ import {
 // ==========================================
 
 export interface DataItem {
+  source_values: string[];
   ticket_no: string;
   date: string;
   branch_id: string;
@@ -557,6 +558,7 @@ export default function App() {
   const [isSourceDropdownOpen, setIsSourceDropdownOpen] = useState(false);
 
   const [rawData, setRawData] = useState<DataItem[]>([]);
+  const [sourceHeaders, setSourceHeaders] = useState<string[]>([]);
   const [months, setMonths] = useState<string[]>([]);
   const [selectedYear, setSelectedYear] = useState<string>("ALL");
   const [currentMonthIdx, setCurrentMonthIdx] = useState(0);
@@ -881,6 +883,7 @@ export default function App() {
             if (!ticketNo) continue;
 
             formatted.push({
+              source_values: [...rowDataArray],
               ticket_no: ticketNo,
               date: dateVal,
               branch_id:
@@ -931,6 +934,7 @@ export default function App() {
           setCurrentMonthIdx(
             sortedMonths.length > 0 ? sortedMonths.length - 1 : 0
           );
+          setSourceHeaders([...rows[0]]);
           setRawData(formatted);
           setIsLoading(false);
         } catch (err: any) {
@@ -983,47 +987,14 @@ export default function App() {
         matchesSelection(filters.system, d.system)
     );
 
-    const csvHeaders = [
-      "Ticket No",
-      "Call Type",
-      "Date",
-      "Branch ID",
-      "Branch Name",
-      "Area",
-      "Team",
-      "Equipment",
-      "Product Type",
-      "System",
-      "Problem Type",
-      "Damaged Parts",
-      "Cause",
-      "Equipment Age",
-      "Repeat Call",
-      "Month",
-    ];
-
+    // ส่งออกคอลัมน์และค่าต้นฉบับ ไม่เรียงใหม่หรือแปลงวันที่/เดือน
+    const encodeCSVCell = (value: string) =>
+      '"' + value.replace(/"/g, '""') + '"';
     const csvRows = filteredData.map((d) =>
-      [
-        `"${d.ticket_no}"`,
-        `"${(d.call_type || "").replace(/"/g, '""')}"`,
-        `"${d.date}"`,
-        `"${d.branch_id}"`,
-        `"${d.branch_name}"`,
-        `"${d.area}"`,
-        `"${d.team}"`,
-        `"${(d.equipment || "").replace(/"/g, '""')}"`,
-        `"${d.product_type}"`,
-        `"${d.system}"`,
-        `"${d.problem_type}"`,
-        `"${(d.damaged_parts || "").replace(/"/g, '""')}"`,
-        `"${(d.cause || "").replace(/"/g, '""')}"`,
-        `"${d.equipment_age}"`,
-        `"${d.repeat_call}"`,
-        `"${d.month}"`,
-      ].join(",")
+      sourceHeaders.map((_, index) => encodeCSVCell(d.source_values[index] ?? "")).join(",")
     );
-
-    const csvContent = "\uFEFF" + [csvHeaders.join(","), ...csvRows].join("\n");
+    const csvContent = "\uFEFF" +
+      [sourceHeaders.map(encodeCSVCell).join(","), ...csvRows].join("\r\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
