@@ -965,21 +965,27 @@ export default function App() {
   const handleExportCSV = () => {
     if (!rawData.length) return;
 
+    const selectedMonths = new Set(selectedSortMonths);
+    const matchingBranches = new Set(sortedTableData.map((row) => row.branch_id));
+    const matchesSelection = (selected: string[], value: string) =>
+      selected.length === 0 || selected.includes("ALL") || selected.includes(value);
+
     const filteredData = rawData.filter(
       (d) =>
         (selectedYear === "ALL" || d.month.startsWith(selectedYear)) &&
-        (filters.area.includes("ALL") || filters.area.includes(d.area)) &&
-        (filters.team.includes("ALL") || filters.team.includes(d.team)) &&
-        (filters.branch.includes("ALL") ||
-          filters.branch.includes(d.branch_id)) &&
-        (filters.productType.includes("ALL") ||
-          filters.productType.includes(d.product_type)) &&
-        (filters.callType.includes("ALL") || filters.callType.includes(d.call_type)) &&
-        (filters.system.includes("ALL") || filters.system.includes(d.system))
+        (selectedMonths.size === 0 ||
+          (selectedMonths.has(d.month) && matchingBranches.has(d.branch_id))) &&
+        matchesSelection(filters.area, d.area) &&
+        matchesSelection(filters.team, d.team) &&
+        matchesSelection(filters.branch, d.branch_id) &&
+        matchesSelection(filters.productType, d.product_type) &&
+        matchesSelection(filters.callType, d.call_type) &&
+        matchesSelection(filters.system, d.system)
     );
 
     const csvHeaders = [
       "Ticket No",
+      "Call Type",
       "Date",
       "Branch ID",
       "Branch Name",
