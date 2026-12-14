@@ -2338,6 +2338,14 @@ export default function App() {
                   <h2 className="text-3xl font-black text-slate-800 italic mt-2 tracking-tight">
                     {selectedCallDetails.branchName}
                   </h2>
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <span className="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded border border-slate-200">
+                      รหัสสาขา: {selectedCallDetails.branchId || "-"}
+                    </span>
+                    <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded border border-indigo-100">
+                      {selectedCallDetails.area || "-"} | {selectedCallDetails.team || "-"}
+                    </span>
+                  </div>
                 </div>
               </div>
               <button
